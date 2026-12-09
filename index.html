@@ -629,7 +629,8 @@ const sunday = [
 const CLUSTERS=["East","West","South","North","Central Schools","Central Communities"];
 let selected=null;
 const $=id=>document.getElementById(id);
-function esc(s){return String(s??"").replace(/[&<>"‘]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));}
+const ESC_MAP={"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"};
+function esc(s){return String(s??"").replace(/[&<>"‘]/g,function(c){return ESC_MAP[c]||c;});}
 function show(id){["browse","details"].forEach(x=>$(x).classList.toggle("hidden",x!==id));if(id==="browse")window.scrollTo({top:$("#activity-directory").offsetTop-20,behavior:"smooth"});else window.scrollTo({top:0,behavior:"smooth"});}
 function getCurrent(){return sunday.find(x=>x.id===selected);}
 function chooseCluster(c){
@@ -651,7 +652,7 @@ function render(){
   <div class="org">Activity: ${esc(x.activity)}</div>
   <div class="description">${esc(x.desc)}</div>
   <div class="meta"><span>◷ ${esc(x.time)}</span><span>${esc(x.period)}</span></div>
-  <button class="btn full" onclick="openDetails(’${x.id}’)">View activity details →</button>
+  <button class="btn full" data-open="${x.id}">View activity details →</button>
  </article>`).join(""):'<div class="empty" style="grid-column:1/-1">No matching activities. Try changing your filters.</div>';
 }
 function opportunityPhoto(x){
@@ -682,6 +683,7 @@ function openDetails(id){
  <div class="notice">Times shown are the recorded activity schedules; final call times are shared by each location team after sign-up.</div>`;
  show("details");
 }
+$("cards").addEventListener("click",function(e){const b=e.target.closest("[data-open]");if(b)openDetails(b.getAttribute("data-open"));});
 $("backToBrowse").onclick=()=>show("browse");
 ["searchSunday","cluster","period","category"].forEach(id=>$(id).addEventListener(id.startsWith("search")?"input":"change",render));
 chooseCluster("All clusters");
